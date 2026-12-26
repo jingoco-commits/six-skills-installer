@@ -257,6 +257,22 @@ Assert-True (Test-Path (Join-Path $projWork '.claude\skills\brainstorming\SKILL.
 $copilotProjImp = Get-Content (Join-Path $projWork '.github\skills\impeccable\SKILL.md') -Raw
 Assert-True ($copilotProjImp.Contains('tag-copilot')) 'Project scope copilot pulls impeccable from .github/skills/impeccable'
 
+# Test Invoke-Expression (simulating `irm ... | iex` under Set-StrictMode)
+$selfPkgDir = Join-Path $mockSrc 'six-skills-installer-main'
+New-Item -ItemType Directory -Path $selfPkgDir -Force | Out-Null
+Copy-Item -LiteralPath $sourcesTsv -Destination (Join-Path $selfPkgDir 'sources.tsv') -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot 'templates') -Destination (Join-Path $selfPkgDir 'templates') -Recurse -Force
+Compress-MockRepo 'jingoco-commits__six-skills-installer' $selfPkgDir
+
+$iexHome = Join-Path $tmpBase 'iex-home'
+New-Item -ItemType Directory -Path $iexHome -Force | Out-Null
+$iexCmd = "`$env:SIX_SKILLS_YES='1'; `$env:SIX_SKILLS_TOOLS='antigravity'; `$env:SIX_SKILLS_HOME='$iexHome'; `$env:SIX_SKILLS_ARCHIVE_BASE='$mockZips'; Get-Content -LiteralPath '$installerPs1' -Raw | Invoke-Expression"
+& powershell -NoProfile -ExecutionPolicy Bypass -Command $iexCmd
+Assert-True ($LASTEXITCODE -eq 0) 'Invoke-Expression execution exits 0 cleanly'
+foreach ($p in $expectedAg) {
+    Assert-True (Test-Path (Join-Path $iexHome ".gemini\config\plugins\$p\plugin.json")) "Invoke-Expression installed Antigravity plugin '$p'"
+}
+
 # Clean up temp dir
 Remove-Item -LiteralPath $tmpBase -Recurse -Force
 Assert-True (-not (Test-Path $tmpBase)) 'Cleaned up .test-tmp directory'

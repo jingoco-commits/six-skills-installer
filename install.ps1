@@ -197,14 +197,10 @@ function Resolve-InstallerAssetRoot {
     param(
         [string]$TempRoot,
         [string]$RepoSlug,
-        [string]$Branch
+        [string]$Branch,
+        [string]$ArchiveBase = ''
     )
-    $localRoot = ''
-    if ($PSScriptRoot) {
-        $localRoot = $PSScriptRoot
-    } elseif ($MyInvocation.MyCommand.Path) {
-        $localRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-    }
+    $localRoot = if ($PSScriptRoot) { $PSScriptRoot } else { '' }
 
     if ($localRoot) {
         $localTsv = Join-Path $localRoot 'sources.tsv'
@@ -216,7 +212,7 @@ function Resolve-InstallerAssetRoot {
 
     Write-Info "Bootstrapping manifest and templates from $RepoSlug ($Branch) ..."
     $selfCache = Join-Path $TempRoot 'self'
-    return Get-RepoArchiveRoot -RepoSlug $RepoSlug -Branch $Branch -CacheDir $selfCache -ArchiveBase ''
+    return Get-RepoArchiveRoot -RepoSlug $RepoSlug -Branch $Branch -CacheDir $selfCache -ArchiveBase $ArchiveBase
 }
 
 function Read-SourcesManifest {
@@ -693,7 +689,7 @@ function Invoke-UninstallTarget {
 
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('six-skills-' + [guid]::NewGuid().ToString('N'))
 try {
-    $assetRoot = Resolve-InstallerAssetRoot -TempRoot $tempRoot -RepoSlug $Repo -Branch $Ref
+    $assetRoot = Resolve-InstallerAssetRoot -TempRoot $tempRoot -RepoSlug $Repo -Branch $Ref -ArchiveBase $ArchiveBaseUrl
     $allPacks = @(Read-SourcesManifest -ManifestPath (Join-Path $assetRoot 'sources.tsv'))
 
     if ($List) {
@@ -704,7 +700,7 @@ try {
         foreach ($p in $allPacks) {
             Write-Output ("{0,-22} {1,-36} {2,-40} {3}" -f $p.Id, $p.DisplayName, $p.Repo, $p.Mode)
         }
-        exit 0
+        return
     }
 
     # Filter packs by -Only
@@ -759,14 +755,14 @@ try {
         foreach ($t in $targets) {
             Invoke-UninstallTarget -TargetDir $t.Path -Label ($t.ToolNames -join ', ') -PackIds $selectedPackIds -IsDryRun ([bool]$DryRun)
         }
-        exit 0
+        return
     }
 
     if ($DryRun) {
         foreach ($t in $targets) {
             Write-Info "[DRY-RUN] Would install $($selectedPacks.Count) pack(s) into $($t.Path) ($($t.ToolNames -join ', '), format: $($t.Format))"
         }
-        exit 0
+        return
     }
 
     $cacheDir = Join-Path $tempRoot 'cache'
