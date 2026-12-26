@@ -94,14 +94,17 @@ contains_csv() {
   local csv="$2"
   local old_ifs="$IFS"
   IFS=','
+  set -f
   local part
   for part in $csv; do
     part="$(trim "$part")"
     if [[ "$part" == "$needle" ]]; then
+      set +f
       IFS="$old_ifs"
       return 0
     fi
   done
+  set +f
   IFS="$old_ifs"
   return 1
 }
@@ -168,12 +171,12 @@ fetch_repo_root() {
       fi
     else
       local trimmed="${base%/}"
-      info "Downloading ${repo_slug} from ${trimmed}/${safe_key}.tar.gz ..."
+      info "Downloading ${repo_slug} from ${trimmed}/${safe_key}.tar.gz ..." >&2
       curl -fsSL "${trimmed}/${safe_key}.tar.gz" -o "$tar_path"
     fi
   else
     local url="https://github.com/${repo_slug}/archive/refs/heads/${branch}.tar.gz"
-    info "Downloading ${repo_slug} (${branch}) ..."
+    info "Downloading ${repo_slug} (${branch}) ..." >&2
     curl -fsSL "$url" -o "$tar_path"
   fi
 
@@ -288,9 +291,10 @@ parse_tool_selection() {
       IFS="$old_ifs"
       die "Unknown tool '${tok}'. Supported: ${ALL_TOOLS// /, }, all"
     fi
-    if ! contains_word "$tok" $selected; then
-      selected="${selected} ${tok}"
-    fi
+    case " ${selected} " in
+      *" ${tok} "*) ;;
+      *) selected="${selected} ${tok}" ;;
+    esac
   done
   IFS="$old_ifs"
   selected="$(trim "$selected")"
