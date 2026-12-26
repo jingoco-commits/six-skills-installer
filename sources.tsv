@@ -1,0 +1,7 @@
+id	display_name	repo	branch	mode	source_path	antigravity_plugin	filter_list
+ui-ux-pro-max	UI/UX Pro Max	nextlevelbuilder/ui-ux-pro-max-skill	main	skills_dirs	.claude/skills|cli/assets/skills	ui-ux-pro-max	*
+anthropic-skills	Anthropic Official Skills	anthropics/skills	main	anthropic_split	skills	document-skills,example-skills	docx,pdf,pptx,xlsx
+karpathy-guidelines	Andrej Karpathy Coding Guidelines	forrestchang/andrej-karpathy-skills	main	skills_dirs	skills	andrej-karpathy-skills	*
+superpowers	Superpowers	obra/superpowers	main	superpowers_plugin	skills	superpowers	*
+mattpocock-skills	Matt Pocock Engineering Skills	mattpocock/skills	main	recursive_skills	skills	mattpocock-skills	*
+impeccable	Impeccable	pbakaus/impeccable	main	impeccable_tool	.	impeccable	*

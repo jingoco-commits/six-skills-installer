@@ -1,0 +1,17 @@
+{
+  "name": "ui-ux-pro-max",
+  "displayName": "UI/UX Pro Max",
+  "description": "UI/UX design intelligence skill with searchable styles, industry color palettes, typography pairings, chart recommendations, and stack-specific UX guidelines.",
+  "version": "2.15.0",
+  "author": {
+    "name": "nextlevelbuilder",
+    "url": "https://github.com/nextlevelbuilder"
+  },
+  "homepage": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "repository": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "suggestedPrompts": [
+    "Design a modern SaaS landing page with a tailored color palette and font pairing",
+    "Audit my dashboard UI and recommend chart types and UX improvements",
+    "Generate a complete design system for a fintech web app"
+  ]
+}

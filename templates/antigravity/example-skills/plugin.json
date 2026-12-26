@@ -1,0 +1,17 @@
+{
+  "name": "example-skills",
+  "displayName": "Anthropic Example Skills",
+  "description": "Collection of Anthropic example skills covering skill creation, MCP building, frontend and visual design, algorithmic art, web testing, artifact building, internal communications, Slack GIFs, and theme styling.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Anthropic",
+    "url": "https://github.com/anthropics"
+  },
+  "homepage": "https://github.com/anthropics/skills",
+  "repository": "https://github.com/anthropics/skills",
+  "suggestedPrompts": [
+    "Create a distinctive frontend web interface with bold typography and layout",
+    "Design and scaffold a new MCP server using the mcp-builder workflow",
+    "Draft a structured RFC or spec using doc-coauthoring"
+  ]
+}

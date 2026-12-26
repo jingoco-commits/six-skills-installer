@@ -1,0 +1,97 @@
+name: Verify Upstream Installers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+jobs:
+  verify-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Static checks (syntax & LF line endings)
+        run: |
+          set -euo pipefail
+          bash -n install.sh
+          bash -n templates/antigravity/superpowers/hooks/session-start-jetski.sh
+          for f in install.sh sources.tsv templates/antigravity/superpowers/hooks/session-start-jetski.sh .github/workflows/verify-upstream.yml; do
+            if grep -q $'\r' "$f"; then
+              echo "CRLF line endings detected in $f" >&2
+              exit 1
+            fi
+          done
+          ./install.sh --list
+
+      - name: Live upstream install and safe uninstall test
+        run: |
+          set -euo pipefail
+          FAKE_HOME="$RUNNER_TEMP/fake-home"
+          mkdir -p "$FAKE_HOME/.claude/skills/my-custom-skill" "$FAKE_HOME/.gemini/config/plugins/my-custom-plugin"
+          printf '%s\n' '---' 'name: my-custom-skill' '---' > "$FAKE_HOME/.claude/skills/my-custom-skill/SKILL.md"
+          printf '{}\n' > "$FAKE_HOME/.gemini/config/plugins/my-custom-plugin/plugin.json"
+
+          ./install.sh --tool antigravity,claude,cursor,universal --yes --home "$FAKE_HOME"
+
+          for p in ui-ux-pro-max document-skills example-skills andrej-karpathy-skills superpowers mattpocock-skills impeccable; do
+            test -f "$FAKE_HOME/.gemini/config/plugins/$p/plugin.json"
+          done
+          test -f "$FAKE_HOME/.gemini/config/plugins/superpowers/hooks.json"
+          test -x "$FAKE_HOME/.gemini/config/plugins/superpowers/hooks/session-start-jetski.sh"
+
+          for target in "$FAKE_HOME/.claude/skills" "$FAKE_HOME/.cursor/skills" "$FAKE_HOME/.agents/skills"; do
+            count=$(find "$target" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)
+            echo "$target skill count: $count"
+            test "$count" -ge 60
+          done
+
+          ./install.sh --tool antigravity,claude --uninstall --yes --home "$FAKE_HOME"
+          test ! -d "$FAKE_HOME/.gemini/config/plugins/superpowers"
+          test ! -d "$FAKE_HOME/.claude/skills/brainstorming"
+          test -f "$FAKE_HOME/.claude/skills/my-custom-skill/SKILL.md"
+          test -f "$FAKE_HOME/.gemini/config/plugins/my-custom-plugin/plugin.json"
+
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run offline test suite
+        shell: powershell
+        run: .\tests\test-installer.ps1
+
+      - name: Live upstream install and safe uninstall test
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $fakeHome = Join-Path $env:RUNNER_TEMP 'fake-home'
+          $customSkill = Join-Path $fakeHome '.claude\skills\my-custom-skill'
+          $customPlugin = Join-Path $fakeHome '.gemini\config\plugins\my-custom-plugin'
+          New-Item -ItemType Directory -Path $customSkill, $customPlugin -Force | Out-Null
+          Set-Content -Path (Join-Path $customSkill 'SKILL.md') -Value "---`nname: my-custom-skill`n---" -Encoding Ascii
+          Set-Content -Path (Join-Path $customPlugin 'plugin.json') -Value '{}' -Encoding Ascii
+
+          .\install.ps1 -Tools antigravity,claude,universal -Yes -HomeDir $fakeHome
+
+          $plugins = @('ui-ux-pro-max','document-skills','example-skills','andrej-karpathy-skills','superpowers','mattpocock-skills','impeccable')
+          foreach ($p in $plugins) {
+            $pj = Join-Path $fakeHome ".gemini\config\plugins\$p\plugin.json"
+            if (-not (Test-Path $pj)) { throw "Missing plugin.json: $pj" }
+          }
+          foreach ($rel in @('.claude\skills', '.agents\skills')) {
+            $count = @(Get-ChildItem -Path (Join-Path $fakeHome $rel) -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }).Count
+            Write-Host "$rel skill count: $count"
+            if ($count -lt 60) { throw "Expected >= 60 skills in $rel, got $count" }
+          }
+
+          .\install.ps1 -Tools antigravity,claude -Uninstall -Yes -HomeDir $fakeHome
+          if (Test-Path (Join-Path $fakeHome '.gemini\config\plugins\superpowers')) { throw 'superpowers was not removed' }
+          if (Test-Path (Join-Path $fakeHome '.claude\skills\brainstorming')) { throw 'brainstorming was not removed' }
+          if (-not (Test-Path (Join-Path $customSkill 'SKILL.md'))) { throw 'User skill was accidentally deleted' }
+          if (-not (Test-Path (Join-Path $customPlugin 'plugin.json'))) { throw 'User plugin was accidentally deleted' }

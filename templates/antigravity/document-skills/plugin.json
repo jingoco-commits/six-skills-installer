@@ -1,0 +1,17 @@
+{
+  "name": "document-skills",
+  "displayName": "Anthropic Document Skills",
+  "description": "Collection of document processing skills including Excel (.xlsx), Word (.docx), PowerPoint (.pptx), and PDF (.pdf) creation, editing, and analysis.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Anthropic",
+    "url": "https://github.com/anthropics"
+  },
+  "homepage": "https://github.com/anthropics/skills",
+  "repository": "https://github.com/anthropics/skills",
+  "suggestedPrompts": [
+    "Create a formatted Excel spreadsheet with formulas and a summary tab",
+    "Review and edit a Word document (.docx) with tracked changes or comments",
+    "Extract form fields and tables from a PDF or build a PowerPoint deck"
+  ]
+}

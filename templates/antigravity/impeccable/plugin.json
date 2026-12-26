@@ -1,0 +1,17 @@
+{
+  "name": "impeccable",
+  "displayName": "Impeccable",
+  "description": "Design fluency for frontend development: 1 skill with 24 commands (polish, audit, critique, shape, animate, typeset, layout, etc.) and curated anti-pattern detection.",
+  "version": "4.13.21",
+  "author": {
+    "name": "Paul Bakaus",
+    "url": "https://github.com/pbakaus"
+  },
+  "homepage": "https://impeccable.style",
+  "repository": "https://github.com/pbakaus/impeccable",
+  "suggestedPrompts": [
+    "Run an impeccable critique on my landing page and score its UX hierarchy",
+    "Polish this dashboard component for typography, spacing, and contrast",
+    "Audit my frontend UI for accessibility, performance, and responsive issues"
+  ]
+}

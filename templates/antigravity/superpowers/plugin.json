@@ -1,0 +1,16 @@
+{
+  "name": "superpowers",
+  "displayName": "Superpowers",
+  "version": "7.0.2",
+  "description": "Make your coding agent a better engineer",
+  "suggestedPrompts": [
+    "I've got an idea for something I'd like to build",
+    "Let's figure out why this broke"
+  ],
+  "author": {
+    "name": "Jesse Vincent",
+    "url": "https://github.com/obra"
+  },
+  "homepage": "https://github.com/obra/superpowers",
+  "repository": "https://github.com/obra/superpowers"
+}
